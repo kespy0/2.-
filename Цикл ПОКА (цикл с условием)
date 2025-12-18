@@ -1,0 +1,113 @@
+using System;
+using System.Collections.Generic;
+
+class Program
+{
+    static void Main()
+    {
+        Console.WriteLine("=== Задание 1: Проверка вхождения цифры в число ===");
+        Console.WriteLine(ContainsDigit(12345, 3)); // true
+        Console.WriteLine(ContainsDigit(12345, 0)); // false
+        Console.WriteLine(ContainsDigit(-12345, 3)); // true
+        
+        Console.WriteLine("\n=== Задание 2: Переворот числа ===");
+        Console.WriteLine(ReverseNumber(12345)); // 54321
+        Console.WriteLine(ReverseNumber(1000));  // 1 (или 0001 -> 1)
+        Console.WriteLine(ReverseNumber(-12345)); // -54321
+        
+        Console.WriteLine("\n=== Задание 3: Проверка числа Фибоначчи ===");
+        Console.WriteLine(IsFibonacci(0));    // false (по условию F1=1, F2=1)
+        Console.WriteLine(IsFibonacci(1));    // true
+        Console.WriteLine(IsFibonacci(2));    // false
+        Console.WriteLine(IsFibonacci(3));    // true
+        Console.WriteLine(IsFibonacci(5));    // true
+        Console.WriteLine(IsFibonacci(8));    // true
+        Console.WriteLine(IsFibonacci(10));   // false
+        Console.WriteLine(IsFibonacci(144));  // true
+    }
+    
+    // Задание 1: Проверка вхождения цифры в число
+    static bool ContainsDigit(int number, int digit)
+    {
+        // Проверка корректности цифры
+        if (digit < 0 || digit > 9)
+        {
+            throw new ArgumentException("Цифра должна быть от 0 до 9", nameof(digit));
+        }
+        
+        // Обрабатываем отрицательные числа
+        number = Math.Abs(number);
+        
+        // Специальный случай для числа 0
+        if (number == 0 && digit == 0)
+            return true;
+        
+        // Проверяем каждую цифру числа
+        while (number > 0)
+        {
+            int lastDigit = number % 10;
+            if (lastDigit == digit)
+                return true;
+            
+            number /= 10;
+        }
+        
+        return false;
+    }
+      
+    // Задание 2: Переворот числа (цифры в обратном порядке)
+    static int ReverseNumber(int number)
+    {
+        // Сохраняем знак числа
+        bool isNegative = number < 0;
+        int n = Math.Abs(number);
+        int reversed = 0;
+        
+        // Специальный случай для 0
+        if (n == 0) return 0;
+        
+        // Переворачиваем цифры
+        while (n > 0)
+        {
+            int lastDigit = n % 10;
+            
+            // Проверка на переполнение (для больших чисел)
+            if (reversed > (int.MaxValue - lastDigit) / 10)
+            {
+                throw new OverflowException("Число слишком большое для переворота");
+            }
+            
+            reversed = reversed * 10 + lastDigit;
+            n /= 10;
+        }
+        
+        return isNegative ? -reversed : reversed;
+    }
+    
+   
+    // Задание 3: Проверка, является ли число числом Фибоначчи
+    static bool IsFibonacci(int number)
+    {
+        // По условию: F1 = 1, F2 = 1
+        if (number < 1) return false;
+        if (number == 1) return true;
+        
+        // Проверяем по формуле: число n является числом Фибоначчи тогда и только тогда,
+        // когда 5*n² + 4 или 5*n² - 4 является полным квадратом
+        
+        long n = number;
+        long check1 = 5 * n * n + 4;
+        long check2 = 5 * n * n - 4;
+        
+        return IsPerfectSquare(check1) || IsPerfectSquare(check2);
+    }
+    
+    // Вспомогательный метод: проверка, является ли число полным квадратом
+    private static bool IsPerfectSquare(long x)
+    {
+        if (x < 0) return false;
+        
+        long sqrt = (long)Math.Sqrt(x);
+        return sqrt * sqrt == x;
+    }
+}
